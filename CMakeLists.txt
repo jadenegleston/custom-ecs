@@ -5,7 +5,7 @@ find_package(GTest CONFIG REQUIRED)
 
 add_library(ecs_core src/ecs.cpp)
 target_include_directories(ecs_core PUBLIC include)
-target_compile_features(ecs_core PRIVATE cxx_std_20)
+target_compile_features(ecs_core PUBLIC cxx_std_20)
 
 add_executable(ecs_demo src/main.cpp)
 target_link_libraries(ecs_demo PRIVATE ecs_core)
