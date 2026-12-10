@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <unordered_map>
+#include <optional>
 
 struct Entity {
     std::uint32_t id;
@@ -20,9 +21,6 @@ private:
     std::unordered_map<std::uint32_t, Position> positions_;
 
 public:
-    Registry() = default;
-    ~Registry() = default;
-
     Entity create();
     void add(Entity e, const Position& p);
 
