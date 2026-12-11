@@ -28,3 +28,21 @@ TEST(EcsTest, AddAndGetPosition) {
     EXPECT_FLOAT_EQ(retrieved_pos->y, pos.y);
     EXPECT_FALSE(registry.get(bare).has_value());
 }
+
+TEST(ECSTest, GetMutablePosition) { 
+  Registry registry;
+  Entity entity = registry.create();
+  Entity bare = registry.create();
+  Position pos{5.0f, 10.0f};
+  registry.add(entity, pos);
+  auto mutable_pos = registry.get_mut(entity);
+
+  ASSERT_NE(mutable_pos, nullptr);
+
+  mutable_pos->x = 15.0f;
+
+  EXPECT_FLOAT_EQ(mutable_pos->y, pos.y);
+  EXPECT_FLOAT_EQ(registry.get(entity)->x, 15.0f);
+
+  EXPECT_EQ(registry.get_mut(bare), nullptr);
+}

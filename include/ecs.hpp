@@ -1,8 +1,8 @@
 #pragma once
 
 #include <cstdint>
-#include <unordered_map>
 #include <optional>
+#include <unordered_map>
 
 struct Entity {
     std::uint32_t id;
@@ -23,6 +23,7 @@ private:
 public:
     Entity create();
     void add(Entity e, const Position& p);
+    Position* get_mut(Entity e);
 
     std::optional<Position> get(Entity e) const;
 };
