@@ -25,5 +25,12 @@ public:
     void add(Entity e, const Position& p);
     Position* get_mut(Entity e);
 
+    template <typename Fn>
+    void for_each(Fn&& fn) {
+        for (auto& [id, pos] : positions_) {
+            fn(Entity{id}, pos);
+        }
+    }
+
     std::optional<Position> get(Entity e) const;
 };

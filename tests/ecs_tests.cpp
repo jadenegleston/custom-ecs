@@ -46,3 +46,50 @@ TEST(ECSTest, GetMutablePosition) {
 
   EXPECT_EQ(registry.get_mut(bare), nullptr);
 }
+
+TEST(EcsTest, ForEachPosition) {
+    Registry registry;
+    Entity entity1 = registry.create();
+    Entity entity2 = registry.create();
+    Entity bare = registry.create();
+
+    Position pos1{1.0f, 2.0f};
+    Position pos2{3.0f, 4.0f};
+
+    registry.add(entity1, pos1);
+    registry.add(entity2, pos2);
+
+    std::unordered_map<std::uint32_t, Position> expected_positions = {
+        {entity1.id, pos1},
+        {entity2.id, pos2}
+    };
+
+    registry.for_each([&expected_positions](Entity e, Position& p) {
+        auto it = expected_positions.find(e.id);
+        ASSERT_NE(it, expected_positions.end());
+        EXPECT_FLOAT_EQ(it->second.x, p.x);
+        EXPECT_FLOAT_EQ(it->second.y, p.y);
+        expected_positions.erase(it);
+    });
+    EXPECT_TRUE(expected_positions.empty());
+    EXPECT_FALSE(registry.get(bare).has_value());
+}
+
+TEST(EcsTest, ForEachMutates) {
+    Registry registry;
+    Entity entity1 = registry.create();
+    Entity entity2 = registry.create();
+
+    Position pos{1.0f, 2.0f};
+    Position pos2{3.0f, 4.0f};
+
+    registry.add(entity1, pos);
+    registry.add(entity2, pos2);
+
+    registry.for_each([](Entity, Position& p) {
+        p.x = 0.0f;
+    });
+
+    EXPECT_FLOAT_EQ(registry.get(entity1)->x, 0.0f);
+    EXPECT_FLOAT_EQ(registry.get(entity2)->x, 0.0f);
+}
