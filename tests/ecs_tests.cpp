@@ -93,3 +93,28 @@ TEST(EcsTest, ForEachMutates) {
     EXPECT_FLOAT_EQ(registry.get(entity1)->x, 0.0f);
     EXPECT_FLOAT_EQ(registry.get(entity2)->x, 0.0f);
 }
+TEST(EcsTest, AddAndGetVelocity) {
+    Registry registry;
+    Entity entity = registry.create();
+    Velocity vel{1.0f, 2.0f};
+    Entity bare = registry.create();
+    registry.add(entity, vel);
+    auto retrieved_vel = registry.get_velocity(entity);
+    ASSERT_TRUE(retrieved_vel.has_value());
+    EXPECT_FLOAT_EQ(retrieved_vel->xVel, vel.xVel);
+    EXPECT_FLOAT_EQ(retrieved_vel->yVel, vel.yVel);
+    EXPECT_FALSE(registry.get_velocity(bare).has_value());
+}
+TEST(EcsTest, GetMutableVelocity) {
+  Registry registry;
+  Entity entity = registry.create();
+  Entity bare = registry.create();
+  Velocity vel{5.0f, 10.0f};
+  registry.add(entity, vel);
+  auto mutable_vel = registry.get_mut_velocity(entity);
+  ASSERT_NE(mutable_vel, nullptr);
+  mutable_vel->xVel = 15.0f;
+  EXPECT_FLOAT_EQ(mutable_vel->yVel, vel.yVel);
+  EXPECT_FLOAT_EQ(registry.get_velocity(entity)->xVel, 15.0f);
+  EXPECT_EQ(registry.get_mut_velocity(bare), nullptr);
+}
