@@ -4,26 +4,30 @@
 
 int main() {
   Registry registry;
+  ComponentStore<Position> position_store;
+  ComponentStore<Velocity> velocity_store;
+
   Entity a = registry.create();
   Entity b = registry.create();
+  Entity c = registry.create();
 
-  Position pos_a{1.0f, 2.0f};
-  Position pos_b{3.0f, 4.0f};
+  registry.add(a, Position{0.0f, 0.0f});
+  registry.add(b, Position{10.0f, 10.0f});
+  registry.add(c, Position{5.0f, 5.0f});
+  registry.add(a, Velocity{1.0f, 1.0f});
+  registry.add(b, Velocity{-1.0f, -1.0f});
 
-  registry.add(a, pos_a);
-  registry.add(b, pos_b);
+  position_store.add(a.id, Position{0.0f, 0.0f});
+  position_store.add(b.id, Position{10.0f, 10.0f});
+  velocity_store.add(a.id, Velocity{1.0f, 1.0f});
+  velocity_store.add(b.id, Velocity{-1.0f, -1.0f});
 
-  std::cout << "Entity A ID: " << a.id << std::endl;
-  std::cout << "Entity B ID: " << b.id << std::endl;
-
-  auto pos_a_opt = registry.get(a);
-  if (pos_a_opt) {
-    std::cout << "Position of Entity A: (" << pos_a_opt->x << ", " << pos_a_opt->y << ")" << std::endl;
-  }
-
-  auto pos_b_opt = registry.get(b);
-  if (pos_b_opt) {
-    std::cout << "Position of Entity B: (" << pos_b_opt->x << ", " << pos_b_opt->y << ")" << std::endl;
+  for (int i = 0; i < 10; ++i) {
+    apply_velocity(registry, 1.0f);
+    std::cout << "After " << (i + 1) << " seconds:\n";
+    registry.for_each([](Entity e, Position& p) {
+      std::cout << "Entity " << e.id << ": (" << p.x << ", " << p.y << ")\n";
+    });
   }
 
   return 0;

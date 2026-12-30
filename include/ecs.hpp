@@ -75,3 +75,13 @@ class Registry {
     positions_.for_each([&fn](std::uint32_t id, Position& p) { fn(Entity{id}, p); });
   }
 };
+
+inline void apply_velocity(Registry& r, float dt) {
+  r.for_each([&r, dt](Entity e, Position& p) {
+    auto v = r.get_velocity(e);
+    if (v) {
+      p.x += v->xVel * dt;
+      p.y += v->yVel * dt;
+    }
+  });
+}
